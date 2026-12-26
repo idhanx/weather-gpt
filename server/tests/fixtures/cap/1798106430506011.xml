@@ -1,0 +1,53 @@
+<cap:alert xmlns:cap="urn:oasis:names:tc:emergency:cap:1.2">
+<cap:identifier>IN-1798106430506011_11</cap:identifier>
+<cap:sender>Jammu-and-Kashmir-SDMA</cap:sender>
+<cap:sent>2026-12-24T15:49:32+05:30</cap:sent>
+<cap:status>Actual</cap:status>
+<cap:msgType>Update</cap:msgType>
+<cap:scope>Public</cap:scope>
+<cap:restriction/>
+<cap:addresses/>
+<cap:note/>
+<cap:references>DGRE-Chandigarh,IN-1798106430506011_102,2026-12-24T15:29:36+05:30</cap:references>
+<cap:incidents/>
+<cap:info>
+<cap:language>en-IN</cap:language>
+<cap:category>Met</cap:category>
+<cap:event>Avalanche</cap:event>
+<cap:urgency>Immediate</cap:urgency>
+<cap:severity>Minor</cap:severity>
+<cap:certainty>Unlikely</cap:certainty>
+<cap:audience>1</cap:audience>
+<cap:effective>2026-12-24T17:30:00+05:30</cap:effective>
+<cap:onset>2026-12-24T15:49:32+05:30</cap:onset>
+<cap:expires>2026-12-25T17:30:00+05:30</cap:expires>
+<cap:headline>Avalanche with low danger level is likely to occur above 2500 meters over Doda, Kishtwar, Poonch, Ramban in next 24 hours.</cap:headline>
+<cap:description>Partly unsafe conditions.</cap:description>
+<cap:instruction>Valley movement with care. Avoid movement on slopes.</cap:instruction>
+<cap:contact/>
+<cap:parameter>
+<cap:valueName>Polygon URL</cap:valueName>
+<cap:value>https://sachet.ndma.gov.in/cap_public_website/FetchPolygonXMLFile?identifier=1798106430506011</cap:value>
+</cap:parameter>
+<cap:area>
+<cap:areaDesc>4 districts of Jammu and Kashmir</cap:areaDesc>
+<cap:geocode>
+<cap:valueName>LGD District Code</cap:valueName>
+<cap:value>10</cap:value>
+</cap:geocode>
+<cap:geocode>
+<cap:valueName>LGD District Code</cap:valueName>
+<cap:value>620</cap:value>
+</cap:geocode>
+<cap:geocode>
+<cap:valueName>LGD District Code</cap:valueName>
+<cap:value>4</cap:value>
+</cap:geocode>
+<cap:geocode>
+<cap:valueName>LGD District Code</cap:valueName>
+<cap:value>621</cap:value>
+</cap:geocode>
+<cap:altitude>2500.0</cap:altitude>
+</cap:area>
+</cap:info>
+</cap:alert>

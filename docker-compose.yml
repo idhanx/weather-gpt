@@ -1,0 +1,57 @@
+# Host ports are non-standard so this can run beside other local Postgres/Redis servers.
+name: weather-gpt
+
+x-server: &server
+  build: ./server
+  env_file: [{ path: .env, required: false }]
+  environment:
+    WG_DATABASE_URL: postgresql+asyncpg://weather:${POSTGRES_PASSWORD:-weather}@db:5432/weather
+    WG_REDIS_URL: redis://redis:6379/0
+    WG_OLLAMA_URL: ${WG_OLLAMA_URL:-http://host.docker.internal:11434}
+  extra_hosts: ["host.docker.internal:host-gateway"]
+
+services:
+  db:
+    image: imresamu/postgis:17-3.5 # multi-arch; postgis/postgis has no arm64 build
+    environment:
+      POSTGRES_USER: weather
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-weather}
+      POSTGRES_DB: weather
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U weather -h 127.0.0.1"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    ports: ["127.0.0.1:56379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  migrate:
+    <<: *server
+    command: sh -c "alembic upgrade head && python -m app.services.conversations && python -m app.seed"
+    depends_on: { db: { condition: service_healthy } }
+
+  api:
+    <<: *server
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  worker: # keep at one replica: it is the only alert poller
+    <<: *server
+    command: python -m app.worker
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  db:
