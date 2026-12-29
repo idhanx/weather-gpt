@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from geoalchemy2 import Geometry
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import DateTime, ForeignKey, Index, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -51,6 +52,23 @@ class AlertDistrict(Base):
     __tablename__ = "alert_districts"
     feed_id: Mapped[str] = mapped_column(ForeignKey("alerts.feed_id", ondelete="CASCADE"), primary_key=True)
     lgd_code: Mapped[int] = mapped_column(primary_key=True, index=True, autoincrement=False)
+
+
+class AlertEmbedding(Base):
+    """Meaning of an alert's official English text, for search by description."""
+
+    __tablename__ = "alert_embeddings"
+    feed_id: Mapped[str] = mapped_column(ForeignKey("alerts.feed_id", ondelete="CASCADE"), primary_key=True)
+    content_hash: Mapped[str] = mapped_column(String(64))  # model + text, so changes are re-embedded
+    embedding = mapped_column(Vector(1024), nullable=False)  # bge-m3
+    __table_args__ = (
+        Index(
+            "ix_alert_embeddings_hnsw",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+    )
 
 
 class FeedStatus(Base):

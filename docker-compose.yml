@@ -12,7 +12,7 @@ x-server: &server
 
 services:
   db:
-    image: imresamu/postgis:17-3.5 # multi-arch; postgis/postgis has no arm64 build
+    build: ./db # PostGIS plus pgvector
     environment:
       POSTGRES_USER: weather
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-weather}

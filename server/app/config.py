@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     # qwen3:4b reasons even when told not to; with False that reasoning leaks into the answer.
     ollama_think: bool = True
     llm_timeout_s: float = 90
+    embed_model: str = "bge-m3"  # multilingual, 1024 dimensions, served by the same Ollama
+    search_max_distance: float = 0.6  # cosine distance; weaker matches are not shown
     max_tool_rounds: int = 4
 
     chat_per_minute: int = 10

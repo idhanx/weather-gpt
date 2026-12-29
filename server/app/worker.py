@@ -5,7 +5,7 @@ import logging
 
 from app.config import get_settings
 from app.db.session import sessions
-from app.services import alerts, conversations
+from app.services import alerts, conversations, semantic
 from app.sources.http import SourceError
 
 log = logging.getLogger("worker")
@@ -17,6 +17,12 @@ async def tick() -> None:
         log.info("poll %s", r)
     except SourceError as e:
         log.error("alert feed unavailable: %s", e)
+    # Search is optional: an embedding outage must never delay alerts or push.
+    try:
+        async with sessions()() as db:
+            log.info("embedded %s", await semantic.index_missing(db))
+    except Exception:
+        log.exception("embedding failed; alert search may be incomplete")
     # Runs even when the poll failed, so stored alerts still reach devices.
     async with sessions()() as db:
         queued = await alerts.queue_notifications(db)

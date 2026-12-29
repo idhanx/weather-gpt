@@ -32,6 +32,7 @@ async def database():
     await c.close()
     async with engine().begin() as db:
         await db.execute(text("create extension if not exists postgis"))
+        await db.execute(text("create extension if not exists vector"))
         await db.run_sync(Base.metadata.drop_all)
         await db.run_sync(Base.metadata.create_all)
     await seed()

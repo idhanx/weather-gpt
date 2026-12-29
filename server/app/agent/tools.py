@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.agent.wmo import describe
 from app.db.session import sessions
-from app.services import alerts, geo, weather
+from app.services import alerts, geo, semantic, weather
 from app.sources import aviation, open_meteo
 from app.sources.http import SourceError
 
@@ -45,6 +45,10 @@ class History(Place):
 
 class Airport(Args):
     icao: str = Field(pattern=r"^[A-Z]{4}$", description="ICAO code, e.g. VOMM for Chennai, VIDP for Delhi")
+
+
+class Search(Args):
+    query: str = Field(min_length=3, max_length=200, description="What kind of alert, in the user's own words")
 
 
 @dataclass
@@ -138,6 +142,21 @@ async def _with_alerts(c: Context, a: Place, out: dict) -> dict:
 
 async def get_active_alerts(c: Context, a: Place) -> dict:
     return await _alerts(c, c.loc(a.location_id))
+
+
+async def search_alerts(c: Context, a: Search) -> dict:
+    try:
+        async with sessions()() as db:
+            r = await semantic.search(db, a.query, c.lang)
+    except SourceError:
+        raise ToolError("Alert search is unavailable. Ask for a place and use get_active_alerts.") from None
+    c.source("NDMA SACHET", r["feed"]["last_checked"], "delayed" if r["feed"]["delayed"] else "")
+    c.alerts.update({x["id"]: x for x in r["alerts"]})
+    out = alert_summary("India", r)
+    for row, x in zip(out["official_alerts"], r["alerts"], strict=False):
+        row["area"] = x["area"]
+    out["scope"] = "Closest matches by meaning across India, not a complete list. It may not cover the user's location."
+    return out
 
 
 async def get_current_weather(c: Context, a: Place) -> dict:
@@ -263,6 +282,12 @@ TOOLS = {
     "get_current_weather": (get_current_weather, Place, "Weather right now at a location."),
     "get_forecast": (get_forecast, Forecast, "Forecast for the next 7 days: rain, temperature, wind."),
     "get_active_alerts": (get_active_alerts, Place, "Official government disaster and weather alerts in force."),
+    "search_alerts": (
+        search_alerts,
+        Search,
+        "Search live official alerts across India by topic, e.g. coastal flooding or heatwave. "
+        "For alerts at a known place use get_active_alerts.",
+    ),
     "get_climate_history": (
         get_climate_history,
         History,

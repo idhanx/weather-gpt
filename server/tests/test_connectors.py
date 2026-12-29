@@ -79,7 +79,7 @@ async def test_ollama(monkeypatch):
             await run(ASK)
     body = seen[1][1]
     assert [m["role"] for m in body["messages"]] == ["system", "user", "assistant", "tool"]
-    assert body["think"] is True and body["options"]["num_predict"] == 2000 and len(body["tools"]) == 8
+    assert body["think"] is True and body["options"]["num_predict"] == 2000 and len(body["tools"]) == 9
 
 
 async def test_claude(monkeypatch):
@@ -106,4 +106,4 @@ async def test_claude(monkeypatch):
     assert body["fallbacks"] == "default" and "server-side-fallback-2026-07-01" in head
     assert body["output_config"] == {"effort": "low"} and not {"temperature", "tool_choice"} & body.keys()
     assert body["messages"][-1]["content"][0]["tool_use_id"] == "tu_1"
-    assert len(body["tools"]) == 8 and body["tools"][0]["eager_input_streaming"] is True
+    assert len(body["tools"]) == 9 and body["tools"][0]["eager_input_streaming"] is True
